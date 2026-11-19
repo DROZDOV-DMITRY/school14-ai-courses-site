@@ -17,7 +17,7 @@
   <aside class="card">
     <h2>Как сохранить и отправить</h2>
     <p class="muted">Анкета работает без подключения к интернету. После заполнения нажмите «Завершить и скачать ZIP». Архив содержит заполненную HTML-анкету, ответы для автоматической обработки и, для ученика, результат диагностики.</p>
-    <p class="muted"><strong>Важно:</strong> скачивание не означает отправку школе. Передайте ZIP-архив ответственному сотруднику через разрешённый школой канал. Не размещайте архивы с персональными данными в открытом доступе.</p>
+    <button type="button" class="btn secondary noprint" id="template">Скачать пустую HTML-анкету</button><p class="muted"><strong>Важно:</strong> скачивание не означает отправку школе. Передайте ZIP-архив ответственному сотруднику через разрешённый школой канал. Не размещайте архивы с персональными данными в открытом доступе.</p>
     <label class="option noprint"><input type="checkbox" id="autodraft"><span><strong>Автоматически сохранять черновик на этом устройстве</strong><br><small class="muted">Не включайте на общедоступном компьютере. Сохранение в памяти браузера может быть недоступно для локальных файлов.</small></span></label>
     <button type="button" class="btn danger noprint" id="clearcache">Удалить черновик из браузера</button>
     <div class="foot">Один автономный HTML-файл · Никакие данные не отправляются в сеть автоматически · ФИО и класс нужны для сопоставления ответов ученика и родителя.</div>
@@ -193,6 +193,7 @@ async function exportZip(status){try{
  const data={'Анкета_заполненная.html':savedHtml(),'Ответы.json':JSON.stringify(rec,null,2),'Результат_диагностики.txt':resultText()};
  download(ZIP.build(data),file);showAlert([final?'Архив сформирован. Теперь самостоятельно передайте ZIP-файл школе.':'Черновик сохранён в ZIP. Для продолжения извлеките из него Анкета_заполненная.html и откройте файл.'],'success');
  }catch(err){showAlert(['Не удалось сформировать архив: '+err.message]);}}
+function emptyHtml(){const copy=document.documentElement.cloneNode(true);copy.querySelector('#embedded-state').textContent='null';copy.querySelector('#app').innerHTML='';copy.querySelector('#alert').innerHTML='';return '<!doctype html>\n'+copy.outerHTML;}
 const STORAGE='anketa-edu-2027-auto-v1';
 function saveBrowser(){if(!autosave)return;try{localStorage.setItem(STORAGE,JSON.stringify({schemaVersion:1,state}));}catch(err){const box=document.getElementById('autodraft');if(box)box.checked=false;autosave=false;showAlert(['Автосохранение в этом браузере недоступно. Используйте «Сохранить черновик ZIP».']);}}
 function restoreSaved(){if(EMBEDDED){showAlert(['Вы открыли ранее сохранённую анкету. Можно изменить ответы и скачать обновлённый ZIP.'],'success');return;}
@@ -202,6 +203,7 @@ app.addEventListener('input',setAnswer);app.addEventListener('change',e=>{if(e.t
 document.getElementById('prev').addEventListener('click',()=>{step=Math.max(0,step-1);render();window.scrollTo({top:0,behavior:'smooth'});});
 document.getElementById('next').addEventListener('click',()=>{const all=steps();const errors=all[step][2]();if(errors.length){showAlert(errors);return;}if(step===all.length-1)exportZip('final');else{step++;render();window.scrollTo({top:0,behavior:'smooth'});}});
 document.getElementById('draft').addEventListener('click',()=>exportZip('draft'));
+document.getElementById('template').addEventListener('click',()=>download(new Blob([emptyHtml()],{type:'text/html;charset=utf-8'}),'Анкета_2027-2028_пустая.html'));
 document.getElementById('autodraft').addEventListener('change',e=>{autosave=e.target.checked;if(autosave)saveBrowser();});
 document.getElementById('clearcache').addEventListener('click',()=>{try{localStorage.removeItem(STORAGE)}catch(err){}document.getElementById('autodraft').checked=false;autosave=false;showAlert(['Локальный черновик удалён из памяти браузера.'],'success');});
 render();restoreSaved();
